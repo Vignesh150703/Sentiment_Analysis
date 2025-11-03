@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/style.css') }}">
+    <title>Sentiment Analysis</title>
+</head>
+<body>
+<div class="container">
+    <div class="container-lg">
+        <h1>SENTIMENT ANALYSIS</h1>
+        <div class="container-lg">
+            <form method="POST" enctype="multipart/form-data">
+                <label for="input_type">Select Input Type:</label>
+                <select id="input_type" name="input_type" required>
+                    <option value="" selected disabled>Select Input Type</option>
+                    <option value="text">Text</option>
+                    <option value="csv">CSV File</option>
+                </select>
+                <div id="text_input" style="display: none; margin-top: 10px;">
+                    <label for="review">Enter Your Review:</label>
+                    <textarea name="review" id="review" rows="4" style="width: 100%;"></textarea>
+                </div>
+                <div id="csv_input" style="display: none; margin-top: 10px;">
+                    <input type="file" name="file" accept=".csv">
+                </div>
+                <br>
+                <input type="submit" value="Analyze" class="btn btn-primary">
+            </form>
+            {% if chart_data %}
+            <h2>Sentiment Distribution Chart</h2>
+            <img src="data:image/png;base64,{{ chart_data }}" alt="Sentiment Distribution Chart" style="width:100%">
+            {% endif %}
+            {% if error %}
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+            {% endif %}
+            {% if text_result %}
+            <h2>Text Sentiment Analysis Result</h2>
+            <p><strong>Review:</strong> {{ text_result.text }}</p>
+            <p><strong>Sentiment:</strong>
+                {% if text_result.sentiment == 'Positive' %}
+                <span class="text-success">Positive</span>
+                {% elif text_result.sentiment == 'Negative' %}
+                <span class="text-danger">Negative</span>
+                {% else %}
+                <span class="text-muted">Neutral</span>
+                {% endif %}
+            </p>
+            <p><strong>Compound Score:</strong> {{ text_result.compound_score }}</p>
+            {% endif %}
+            {% if results %}
+            <h2>CSV Sentiment Analysis Results</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Text</th>
+                        <th>Sentiment</th>
+                        <th>Compound Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.text }}</td>
+                        <td>
+                            {% if result.sentiment == 'Positive' %}
+                            <span class="text-success">Positive</span>
+                            {% elif result.sentiment == 'Negative' %}
+                            <span class="text-danger">Negative</span>
+                            {% else %}
+                            <span class="text-muted">Neutral</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ result.compound_score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('input_type').addEventListener('change', function() {
+        var textInput = document.getElementById('text_input');
+        var csvInput = document.getElementById('csv_input');
+
+        if (this.value === 'text') {
+            textInput.style.display = 'block';
+            csvInput.style.display = 'none';
+        } else if (this.value === 'csv') {
+            textInput.style.display = 'none';
+            csvInput.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>
+
+
+
